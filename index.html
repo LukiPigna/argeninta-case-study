@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow a case file · ArgenINTA case study</title>
+<meta name="description" content="An interactive walkthrough of the approvals platform Unit built for ArgenINTA, recreated with invented data.">
+<meta property="og:title" content="Follow a case file">
+<meta property="og:description" content="An interactive walkthrough of the approvals platform Unit built for ArgenINTA, recreated with invented data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,300..500&display=swap">
+<style>
+:root {
+  --paper: #f3f4f0; --paper-2: #e9ebe5; --ink: #1b1816; --graphite: #595350; --rule: #c9ccc4; --red: #b3301c;
+  --serif: Newsreader, Georgia, serif; --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 1rem/1.55 var(--sans); }
+.sheet { max-width: 70rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3.5rem); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.05; }
+h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); font-weight: 350; }
+h2 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+a { color: inherit; text-decoration-color: var(--red); text-underline-offset: .2em; }
+.lede { max-width: 42rem; margin: 1.1rem 0 2.5rem; color: var(--graphite); }
+.lede strong { color: var(--ink); font-weight: 500; }
+
+/* Progress: a line with one square per step */
+.flow { --p: 0; position: relative; display: flex; justify-content: space-between; padding: 0; list-style: none; }
+.flow::before, .flow::after { content: ""; position: absolute; left: 0; top: 5px; width: 100%; height: 1px; background: var(--rule); }
+.flow::after { top: 4px; height: 3px; background: var(--red); transform: scaleX(var(--p)); transform-origin: left; transition: transform .6s ease; }
+.flow li { padding-top: 1.35rem; color: var(--graphite); font: 400 clamp(.72rem, 2.4vw, 1.2rem)/1.2 var(--serif); }
+.flow li::before { content: ""; position: absolute; z-index: 1; top: 0; width: 11px; height: 11px; background: var(--paper); border: 1px solid var(--graphite); }
+.flow .on { color: var(--ink); }
+.flow .on::before { background: var(--red); border-color: var(--red); }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; margin-top: 2.25rem; align-items: start; }
+.stage { padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid var(--ink); min-height: 27rem; }
+.stage h2:focus { outline: none; }
+.why { max-width: 36rem; margin: .7rem 0 1.5rem; color: var(--graphite); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
+button { font: 500 .95rem/1 var(--sans); color: var(--ink); background: none; border: 1px solid var(--ink); padding: .8rem 1.1rem; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+button:disabled { opacity: .4; cursor: default; }
+.go { background: var(--ink); color: var(--paper); }
+.go:hover:not(:disabled) { background: var(--red); color: var(--paper); }
+.acts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.tabs { display: flex; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.tabs button { margin-right: -1px; padding: .6rem .9rem; border-color: var(--rule); font-weight: 400; }
+.tabs [aria-pressed=true] { background: var(--paper-2); border-color: var(--ink); position: relative; font-weight: 500; }
+
+.pdf { padding: 1.2rem 1.3rem 1.6rem; background: #fff; box-shadow: 0 1px 0 var(--rule), 0 10px 24px -18px #1b181699; font: 400 .9rem/1.9 var(--serif); }
+.pdf p { padding: 0 .35rem; border-left: 3px solid transparent; transition: background .3s, border-color .3s; }
+.pdf .hit { background: #b3301c14; border-color: var(--red); }
+.pdf small { display: block; margin-bottom: .5rem; color: var(--graphite); font: 400 .75rem/1.6 var(--sans); }
+dl { display: grid; gap: .8rem; }
+dt { color: var(--graphite); font-size: .78rem; }
+dd { margin: 0; min-height: 2rem; border-bottom: 1px solid var(--rule); font: 400 1.15rem/1.6 var(--serif); }
+.no { font: 300 3.6rem/1 var(--serif); color: var(--red); }
+.hidden-note { color: var(--graphite); font-size: .9rem; }
+
+.route { display: grid; gap: .6rem; padding: 0; list-style: none; }
+.route li { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 1rem; border: 1px solid var(--rule); color: var(--graphite); }
+.route .here { border-color: var(--red); color: var(--ink); }
+.route .past { color: var(--ink); }
+.tag { color: var(--red); font-size: .85rem; }
+.stamp { display: inline-block; margin-top: 1rem; padding: .35rem .9rem; border: 3px solid var(--red); color: var(--red); font: 500 1.6rem/1 var(--serif); transform: rotate(-4deg); }
+
+.log { border-top: 2px solid var(--ink); padding-top: .8rem; }
+.log h3 { font-size: 1.35rem; }
+.log ol { padding: 0; margin-top: .6rem; list-style: none; }
+.log li { padding: .55rem 0; border-bottom: 1px solid var(--rule); font-size: .85rem; line-height: 1.4; }
+.log span { display: block; color: var(--graphite); font-size: .75rem; }
+.log p { margin-top: .8rem; color: var(--graphite); font-size: .8rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--graphite); font-size: .88rem; }
+
+@media (max-width: 52rem) { .desk { grid-template-columns: 1fr; } .stage { min-height: 0; } }
+@media (max-width: 21rem) { .flow li:not([aria-current]) { width: 11px; font-size: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .log li:last-child, .stamp { animation: in .45s ease-out; }
+  @keyframes in { from { opacity: 0; translate: 0 -8px; } }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>Follow a case file</h1>
+    <p class="lede">At ArgenINTA, purchases, advances and expense reports used to move on paper and by email. Now they run on a web platform we built at Unit. This page recreates that path in five steps. <strong>Every name, amount and rule here is invented:</strong> the real screens and data belong to the client.</p>
+  </header>
+  <ol class="flow" id="flow"></ol>
+  <div class="desk">
+    <main class="stage" id="stage"></main>
+    <aside class="log" aria-labelledby="log-title">
+      <h3 id="log-title">Audit log</h3>
+      <ol id="log" aria-live="polite"></ol>
+      <p>Lines are only ever added. Nobody can edit or delete one.</p>
+    </aside>
+  </div>
+  <footer>
+    Platform built at <a href="https://teamunit.dev">Unit</a> by Lucas Pignataro and Manuel Corcos.
+    <a href="https://github.com/LukiPigna/argeninta-case-study">How it is built</a> ·
+    <a href="https://lucaspignataro.teamunit.dev">Lucas's portfolio</a>
+  </footer>
+</div>
+
+<script>
+// Invented data. Each request type has its own document and its own form.
+// A field is [label, value, index of the document line it is read from].
+const TYPES = {
+  purchase: {
+    label: 'Purchase', amount: 1840000,
+    doc: ['Quote 1182', 'Acme Lab Supplies', '2 soil moisture probes', 'Total: $1,840,000', 'Delivery: 15 days'],
+    fields: [['Supplier', 'Acme Lab Supplies', 1], ['Item', '2 soil moisture probes', 2], ['Amount', '$1,840,000', 3], ['Delivery', '15 days', 4]],
+  },
+  advance: {
+    label: 'Advance', amount: 320000,
+    doc: ['Travel request', 'Field visit, 3 days', 'Vehicle and lodging', 'Total: $320,000', 'Settle within 30 days'],
+    fields: [['Reason', 'Field visit, 3 days', 1], ['Covers', 'Vehicle and lodging', 2], ['Amount', '$320,000', 3], ['Settle within', '30 days', 4]],
+  },
+  expenses: {
+    label: 'Expense report', amount: 295400,
+    doc: ['Receipts (4)', 'Fuel, lodging and meals', 'Spent: $295,400', 'Advance: $320,000', 'To return: $24,600'],
+    fields: [['Concept', 'Fuel, lodging and meals', 1], ['Spent', '$295,400', 2], ['Advance', '$320,000', 3], ['To return', '$24,600', 4]],
+  },
+};
+const STEPS = ['Request', 'Case file', 'Departments', 'Approval', 'Payment'];
+const ROUTE = ['Reception', 'Projects', 'Accounting'];
+const RULES = [
+  { upTo: 500000, label: 'Up to $500,000', signers: ['Area lead'] },
+  { upTo: Infinity, label: 'Over $500,000', signers: ['Area lead', 'Administration'] },
+];
+const NUMBER = 401;
+
+const start = () => ({ step: 0, type: 'purchase', read: 0, reading: false, view: 'internal', stop: 0, signed: [], paid: false, log: [] });
+let state = start();
+
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const request = () => TYPES[state.type];
+const rule = () => RULES.find((r) => request().amount <= r.upTo);
+
+function record(who, what) {
+  const minutes = 9 * 60 + 12 + state.log.length * 37;
+  const time = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  state.log.push({ time, who, what });
+}
+
+const button = (action, text, { value = '', kind = '', off = false, pressed } = {}) =>
+  `<button type="button" data-do="${action}" data-value="${value}" class="${kind}"${off ? ' disabled' : ''}${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>${text}</button>`;
+const facts = (shown = Infinity) =>
+  `<dl>${request().fields.map(([label, value], i) => `<div><dt>${label}</dt><dd>${i < shown ? value : ''}</dd></div>`).join('')}</dl>`;
+
+// One view per step. Each returns the title, one line of context and the body.
+const VIEWS = [
+  () => {
+    const { doc, fields } = request();
+    const done = state.read === fields.length;
+    const found = fields.slice(0, state.read).map((f) => f[2]);
+    return {
+      title: 'Request',
+      why: 'An external organization starts a request. The form changes with its type, and an LLM reads the attached PDF to pre-fill it.',
+      body: `<div class="tabs">${Object.entries(TYPES).map(([key, t]) => button('type', t.label, { value: key, pressed: key === state.type, off: state.reading })).join('')}</div>
+        <div class="pair">
+          <div class="pdf"><small>attachment.pdf</small>${doc.map((line, i) => `<p class="${found.includes(i) ? 'hit' : ''}">${line}</p>`).join('')}</div>
+          ${facts(state.read)}
+        </div>
+        <div class="acts">${button('read', done ? 'PDF read' : 'Read the PDF', { kind: done ? '' : 'go', off: done || state.reading })}${button('submit', 'Send the request', { kind: done ? 'go' : '', off: !done })}</div>`,
+    };
+  },
+  () => {
+    const internal = state.view === 'internal';
+    return {
+      title: 'Case file',
+      why: 'The request becomes a numbered case file. The same file looks different depending on who opens it.',
+      body: `<div class="tabs">${button('view', 'Internal staff', { value: 'internal', pressed: internal })}${button('view', 'External organization', { value: 'external', pressed: !internal })}</div>
+        <div class="pair">
+          <div><p class="no">No. ${NUMBER}</p><p>${request().label}</p>
+            <p class="hidden-note">${internal ? `Route: ${ROUTE.join(', ')}.<br>Signatures needed: ${rule().signers.length}.` : 'Status: received. The internal route and notes are not visible from here.'}</p></div>
+          ${facts()}
+        </div>
+        <div class="acts">${button('route', 'Send it to the departments', { kind: 'go' })}</div>`,
+    };
+  },
+  () => ({
+    title: 'Departments',
+    why: 'The file moves from one department to the next. At any moment it is clear who has it.',
+    body: `<ol class="route">${ROUTE.map((name, i) => `<li class="${i === state.stop ? 'here' : i < state.stop ? 'past' : ''}">${name}<span class="tag">${i === state.stop ? `No. ${NUMBER} is here` : i < state.stop ? 'Reviewed' : ''}</span></li>`).join('')}</ol>
+      <div class="acts">${button('pass', state.stop < ROUTE.length - 1 ? `Pass it to ${ROUTE[state.stop + 1]}` : 'Send it for approval', { kind: 'go' })}</div>`,
+  }),
+  () => {
+    const { signers } = rule();
+    const missing = signers.filter((s) => !state.signed.includes(s));
+    return {
+      title: 'Approval',
+      why: 'Approval rules decide who signs off on what. In this example the amount decides.',
+      body: `<ul class="route">${RULES.map((r) => `<li class="${r === rule() ? 'here' : ''}">${r.label}<span class="tag">${r.signers.join(' and ')}</span></li>`).join('')}</ul>
+        <p class="why" style="margin:1.2rem 0 0">This ${request().label.toLowerCase()} is for $${request().amount.toLocaleString('en-US')}, so it needs ${signers.length === 1 ? 'one signature' : 'two signatures'}.</p>
+        <div class="acts">${signers.map((s) => button('sign', state.signed.includes(s) ? `${s} signed` : `Sign as ${s.toLowerCase()}`, { value: s, kind: s === missing[0] ? 'go' : '', off: s !== missing[0] })).join('')}</div>`,
+    };
+  },
+  () => ({
+    title: 'Payment',
+    why: state.paid ? 'The payment closed the file. What remains is the full record of who did what, and when.' : 'The file closes when the payment is made.',
+    body: `<div class="pair"><div><p class="no">No. ${NUMBER}</p><p>${request().label}</p>${state.paid ? '<p class="stamp">Closed</p>' : ''}</div>${facts()}</div>
+      <div class="acts">${state.paid ? button('again', 'Follow another one', { kind: 'go' }) : button('pay', 'Register the payment', { kind: 'go' })}</div>`,
+  }),
+];
+
+const ACTIONS = {
+  type: (value) => { state.type = value; state.read = 0; },
+  read: () => { state.reading = true; readNext(); },
+  submit: () => { record('External organization', `Sent a request: ${request().label.toLowerCase()}`); record('System', `Opened case file ${NUMBER}`); state.step = 1; },
+  view: (value) => { state.view = value; },
+  route: () => { record('System', `Routed to ${ROUTE[0]}`); state.step = 2; },
+  pass: () => {
+    const from = ROUTE[state.stop];
+    if (state.stop < ROUTE.length - 1) { state.stop += 1; record(from, `Reviewed and passed to ${ROUTE[state.stop]}`); }
+    else { record(from, 'Reviewed and sent for approval'); state.step = 3; }
+  },
+  sign: (who) => { state.signed.push(who); record(who, 'Approved'); if (state.signed.length === rule().signers.length) state.step = 4; },
+  pay: () => { record('Accounting', 'Registered the payment'); record('System', `Closed case file ${NUMBER}`); state.paid = true; },
+  again: () => { state = start(); },
+};
+
+// The document is read one line at a time so the link between line and field is visible.
+function readNext() {
+  state.read += 1;
+  state.reading = state.read < request().fields.length;
+  render();
+  if (state.reading) setTimeout(readNext, calm ? 0 : 520);
+}
+
+// The red line ends at the square of the current step, wherever the layout puts it.
+function drawProgress() {
+  const flow = $('flow');
+  flow.style.setProperty('--p', state.paid ? 1 : flow.children[state.step].offsetLeft / flow.offsetWidth);
+}
+
+function render(focusTitle = false) {
+  const { title, why, body } = VIEWS[state.step]();
+  $('flow').innerHTML = STEPS.map((s, i) => `<li class="${i <= state.step ? 'on' : ''}"${i === state.step ? ' aria-current="step"' : ''}>${s}</li>`).join('');
+  drawProgress();
+  $('stage').innerHTML = `<h2 tabindex="-1">${title}</h2><p class="why">${why}</p>${body}`;
+  const shown = $('log').children.length;
+  if (state.log.length < shown || !state.log.length) $('log').innerHTML = '';
+  state.log.slice($('log').children.length).forEach(({ time, who, what }) =>
+    $('log').insertAdjacentHTML('beforeend', `<li><span>${time} · ${who}</span>${what}</li>`));
+  if (focusTitle) $('stage').firstElementChild.focus({ preventScroll: true });
+}
+
+$('stage').addEventListener('click', (event) => {
+  const target = event.target.closest('[data-do]');
+  if (!target) return;
+  const { do: action, value } = target.dataset;
+  const before = state.step;
+  ACTIONS[action](value);
+  if (action !== 'read') render(state.step !== before);
+  if (state.step === before) $('stage').querySelector(`[data-do="${action}"]:not(:disabled)`)?.focus({ preventScroll: true });
+});
+
+addEventListener('resize', drawProgress);
+render();
+</script>
+</body>
+</html>

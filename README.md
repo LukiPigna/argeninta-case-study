@@ -19,18 +19,6 @@ A web platform that replaced a paper-and-email workflow at an agricultural resea
 
 ## The path of a case file
 
-```mermaid
-flowchart LR
-    subgraph P["One case file"]
-        direction LR
-        A["Request"] --> B["Numbered<br>case file"]
-        B --> C["Internal<br>departments"]
-        C --> D{"Approval<br>rules"}
-        D --> E["Payment"]
-    end
-    P -.->|"every step"| L[("Immutable<br>audit log")]
-```
-
 - **A form for each type of request.** Forms are dynamic: a purchase does not ask for the same things as an expense report.
 - **An LLM does the typing.** It reads the attached PDF and pre-fills the form.
 - **Two views of the same file.** External organizations and internal staff each see their own side of it.
@@ -40,18 +28,28 @@ flowchart LR
 ## How it is built
 
 ```mermaid
-flowchart LR
-    X["External<br>organizations"] -->|"external view"| W
-    I["Internal<br>staff"] -->|"internal view"| W
-    W["Next.js app<br>React and TypeScript<br>on Vercel"]
-    W <-->|"PDF in,<br>form fields out"| M["LLM<br>extraction"]
-    W --> S
-    subgraph S["Supabase"]
-        direction TB
-        U["Auth"]
-        P[("Postgres with<br>row level security")]
-        T[("Storage")]
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#f3f4f0"
+    primaryBorderColor: "#b3301c"
+    primaryTextColor: "#1b1816"
+    lineColor: "#d4553f"
+    useGradient: false
+    dropShadow: "none"
+    edgeLabelBackground: "#e6e6de"
+    clusterBkg: "#e6e6de"
+    clusterBorder: "#e6e6de"
+    titleColor: "#1b1816"
+---
+flowchart TB
+    U["External<br>organizations<br>and internal staff"] -->|"a view for each"| APP
+    subgraph APP["Next.js app on Vercel"]
+        direction LR
+        F["Forms"] <-->|"PDF"| M["LLM<br>extraction"]
     end
+    APP --> S[("Supabase<br>Postgres, Auth<br>and Storage")]
 ```
 
 **Stack:** Next.js, React, TypeScript, Supabase (Postgres, Auth, Storage, RLS), Tailwind CSS, shadcn/ui and Vercel.
